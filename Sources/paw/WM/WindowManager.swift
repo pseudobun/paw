@@ -696,12 +696,16 @@ final class WindowManager {
         if !initial, presetName != nil, !Self.launchedRecently(pid) {
             presetName = nil
         }
+        // A new dialog or panel (Finder's "Empty Trash?", a save sheet) answers what you just did:
+        // it opens where you are, never on a hidden workspace by preset or another window's ghost.
+        let transient = !initial && subrole != "AXStandardWindow"
+        if transient { presetName = nil }
         var name = pinned ?? state?[id] ?? ruleWorkspace ?? presetName
         if name == nil, initial, let di = displays.indices.first(where: { displays[$0].frame.contains(CGPoint(x: frame.midX, y: frame.midY)) }) {
             name = displays[di].workspace
         }
         // Back where it was before it was minimized, hidden or its app quit.
-        let ghost = state == nil && ruleWorkspace == nil ? takeGhost(app: appName, title: title) : nil
+        let ghost = state == nil && ruleWorkspace == nil && !transient ? takeGhost(app: appName, title: title) : nil
         if let ghost { name = ghost.workspace }
         let ws = workspace(name ?? focusedWorkspace.name)
         if float { w.floatFrame = frame }
