@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.43](https://github.com/pseudobun/paw/compare/v0.1.0-beta.42...v0.1.0-beta.43) (2026-11-30)
+
+
+### Bug Fixes
+
+* **wm:** let tiles be dragged right after paw places them ([b69aece](https://github.com/pseudobun/paw/commit/b69aece9f32a664d6b70bda67a2c20286a258f1c))
+
 ## [0.1.0-beta.42](https://github.com/pseudobun/paw/compare/v0.1.0-beta.41...v0.1.0-beta.42) (2026-11-30)
 
 
