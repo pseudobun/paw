@@ -6,6 +6,18 @@
     <description>paw releases</description>
     <language>en</language>
     <item>
+      <title>paw 0.1.0-beta.43</title>
+      <pubDate>Mon, 30 Nov 2026 15:57:47 +0000</pubDate>
+      <sparkle:version>188</sparkle:version>
+      <sparkle:shortVersionString>0.1.0-beta.43</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>body{font:13px -apple-system,sans-serif;margin:12px 14px;color:#222}h3{font-size:13px;margin:12px 0 4px}ul{padding-left:18px;margin:4px 0}li{margin:2px 0}code{font:12px ui-monospace,monospace}a{color:#0a64d0}@media(prefers-color-scheme:dark){body{color:#ddd}a{color:#6ab0ff}}</style><h3>Bug Fixes</h3>
+<ul>
+<li><b>wm:</b> let tiles be dragged right after paw places them (<a href="https://github.com/pseudobun/paw/commit/b69aece9f32a664d6b70bda67a2c20286a258f1c">b69aece</a>)</li>
+</ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.43">Release on GitHub</a></p>]]></description>
+      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.43/paw-0.1.0-beta.43-macos.zip" type="application/octet-stream" sparkle:edSignature="kjY5PFYfan2oQ+qibXY/4ttfBsCOca7sSzrbpEx9ghkrB3t51EF2hhdLo14I2k1GorHjhqx7ZbHaXIxzYkuKCg==" length="3839870"/>
+    </item>
+    <item>
       <title>paw 0.1.0-beta.42</title>
       <pubDate>Mon, 30 Nov 2026 11:42:28 +0000</pubDate>
       <sparkle:version>186</sparkle:version>
@@ -239,23 +251,6 @@
 <li><b>cask:</b> name the conflicting cask with its tap (<a href="https://github.com/pseudobun/paw/issues/82">#82</a>) (<a href="https://github.com/pseudobun/paw/commit/e31e3e149a497499773c4c6ccc303a6c53a2356b">e31e3e1</a>)</li>
 </ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.24">Release on GitHub</a></p>]]></description>
       <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.24/paw-0.1.0-beta.24-macos.zip" type="application/octet-stream" sparkle:edSignature="vEGbH74zvReUnhmoqKNuJ91WItHqURX6Ba3FkCgOu/GY7JXGl0W/gIWnm7anHPw6SyDCvefkMmTFEOvag6LYDQ==" length="3670540"/>
-    </item>
-    <item>
-      <title>paw 0.1.0-beta.23</title>
-      <pubDate>Thu, 12 Nov 2026 17:56:41 +0000</pubDate>
-      <sparkle:version>135</sparkle:version>
-      <sparkle:shortVersionString>0.1.0-beta.23</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<style>body{font:13px -apple-system,sans-serif;margin:12px 14px;color:#222}h3{font-size:13px;margin:12px 0 4px}ul{padding-left:18px;margin:4px 0}li{margin:2px 0}code{font:12px ui-monospace,monospace}a{color:#0a64d0}@media(prefers-color-scheme:dark){body{color:#ddd}a{color:#6ab0ff}}</style><h3>Features</h3>
-<ul>
-<li><b>indicator:</b> cross-fade stack cells on change like the bar's spaces (<a href="https://github.com/pseudobun/paw/commit/b47c758ed430e21c5e99e93ce6333b1d6d8c798e">b47c758</a>)</li>
-<li><b>indicator:</b> show app icons without the app font and cross-fade stack cells (<a href="https://github.com/pseudobun/paw/issues/79">#79</a>) (<a href="https://github.com/pseudobun/paw/commit/4dbb653d8ab79375921b054394837ad05217610d">4dbb653</a>)</li>
-</ul>
-<h3>Bug Fixes</h3>
-<ul>
-<li><b>indicator:</b> show app icons instead of initials without the app font (<a href="https://github.com/pseudobun/paw/commit/63656aaee3c979d7a1401cf551a2fdb5f5b04ecd">63656aa</a>)</li>
-</ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.23">Release on GitHub</a></p>]]></description>
-      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.23/paw-0.1.0-beta.23-macos.zip" type="application/octet-stream" sparkle:edSignature="MKAixdLYMCtVXBTyrX4c0KY1TjC5T7PaPvroVqNMQz182Q39v98ikLlGg0tY8D+4jLasjT5GFWpYq4REhD1ACA==" length="3670476"/>
     </item>
   </channel>
 </rss>
