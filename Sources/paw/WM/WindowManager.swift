@@ -459,6 +459,11 @@ final class WindowManager {
     /// waits on an app.
     func resync() {
         guard !displays.isEmpty, !animator.isRunning, !overview.isOpen else { return }
+        // Mid-drag the window is where the pointer takes it: look again once the button is up.
+        if NSEvent.pressedMouseButtons & 1 != 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.resync() }
+            return
+        }
         let screens = displays.map(\.frame)
         let visible = Set(displays.map(\.workspace))
         var relayout = false
@@ -479,6 +484,12 @@ final class WindowManager {
             }
             if relayout { layoutVisible(animated: false) }
         }
+    }
+
+    /// The left button is down on the window (a little slack for its edges) and no seam is being
+    /// dragged: its moves are the user's, not paw's or its app's.
+    static func userDragging(buttons: Int, pointer: CGPoint, frame: CGRect, seamDragging: Bool) -> Bool {
+        buttons & 1 != 0 && !seamDragging && frame.insetBy(dx: -6, dy: -6).contains(pointer)
     }
 
     /// Somewhere else, not just another size (apps with a minimum size keep theirs).
@@ -993,7 +1004,12 @@ final class WindowManager {
     /// changes the tile sizes; anything else snaps back.
     private func userMoved(_ w: Window) {
         if w.isHidden { scheduleReparkCheck(w); return }
-        if let until = suppressMoves[w.id], until > Date() {
+        // The left button held on this window: the user is dragging it, even right after paw
+        // placed it (a click focuses, focus can lay out, and paw's own moves are ignored for a while).
+        let pointer = ScreenGeometry.cocoa(fromAX: NSEvent.mouseLocation, primaryHeight: NSScreen.screens.first?.frame.height ?? 0)
+        let grabbed = Self.userDragging(buttons: NSEvent.pressedMouseButtons, pointer: pointer,
+                                        frame: SkyLight.frame(w.id) ?? w.frame, seamDragging: seams.dragging)
+        if let until = suppressMoves[w.id], until > Date(), !grabbed {
             if w.id == focusedID { scheduleBorderRefresh() }
             // The app may be moving it itself: check once it stops.
             if let ws = workspaceOf(w.id), !ws.isFloating(w.id), displayShowing(ws.name) != nil {
@@ -1062,7 +1078,8 @@ final class WindowManager {
                 layout(ws, animated: true)
                 return
             }
-            guard let hit = dropTarget(at: p, dragging: w.id) else { layout(ws, animated: true); return }
+            // Held but never moved off its tile: nothing to drop.
+            guard Self.differs(current, expected), let hit = dropTarget(at: p, dragging: w.id) else { layout(ws, animated: true); return }
             if hit.ws !== ws {
                 // Dropped on another display: it moves to the workspace shown there.
                 focusedDisplay = hit.display
@@ -1170,6 +1187,9 @@ final class WindowManager {
         guard let di = displayShowing(name) else { return }
         // Windows still moving: look again once they've landed.
         if animator.isRunning { scheduleOverflowCheck(name, after: 0.15); return }
+        // A window being dragged is the user's until they let go: putting it back would yank it
+        // out from under the pointer.
+        if NSEvent.pressedMouseButtons & 1 != 0 { scheduleOverflowCheck(name, after: 0.15); return }
         let ws = workspace(name)
         let frames = TreeLayout.windowFrames(ws, in: displays[di].area, gap: config.layout.gap)
         var learned = false, suspect = false
