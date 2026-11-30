@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.42](https://github.com/pseudobun/paw/compare/v0.1.0-beta.41...v0.1.0-beta.42) (2026-11-30)
+
+
+### Bug Fixes
+
+* **wm:** open new dialogs on the focused workspace ([#124](https://github.com/pseudobun/paw/issues/124)) ([b107274](https://github.com/pseudobun/paw/commit/b107274bb21ec1a6d9d8126abd5c3fbf6b7dd903))
+
 ## [0.1.0-beta.41](https://github.com/pseudobun/paw/compare/v0.1.0-beta.40...v0.1.0-beta.41) (2026-11-25)
 
 
