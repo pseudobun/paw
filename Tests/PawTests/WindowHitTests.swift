@@ -38,6 +38,21 @@ struct WindowHitTests {
         #expect(!WindowManager.differs(tile.offsetBy(dx: 1, dy: -2), tile))
     }
 
+    @Test func leftButtonOnTheWindowIsAUserDrag() {
+        // A tile on an external display (negative coordinates), titlebar grabbed.
+        let tile = CGRect(x: -2057, y: -1397, width: 1132, height: 1875)
+        let titlebar = CGPoint(x: -1500, y: -1385)
+        #expect(WindowManager.userDragging(buttons: 1, pointer: titlebar, frame: tile, seamDragging: false))
+        // Its edge, grabbed a hair outside.
+        #expect(WindowManager.userDragging(buttons: 1, pointer: CGPoint(x: tile.maxX + 3, y: -1000), frame: tile, seamDragging: false))
+        // No button, only the right one, or the pointer elsewhere: paw's or the app's move.
+        #expect(!WindowManager.userDragging(buttons: 0, pointer: titlebar, frame: tile, seamDragging: false))
+        #expect(!WindowManager.userDragging(buttons: 2, pointer: titlebar, frame: tile, seamDragging: false))
+        #expect(!WindowManager.userDragging(buttons: 1, pointer: CGPoint(x: 100, y: 100), frame: tile, seamDragging: false))
+        // Dragging the gap resizes its neighbours under the pointer: still paw's moves.
+        #expect(!WindowManager.userDragging(buttons: 1, pointer: CGPoint(x: tile.maxX + 2, y: -1000), frame: tile, seamDragging: true))
+    }
+
     @MainActor @Test func liveWindowsKeepsOnlyWindowsTheServerHas() {
         _ = NSApplication.shared
         let window = NSWindow(contentRect: CGRect(x: -2000, y: -2000, width: 50, height: 50), styleMask: .borderless,

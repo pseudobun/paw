@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.0-beta.43](https://github.com/pseudobun/paw/compare/v0.1.0-beta.42...v0.1.0-beta.43) (2026-11-30)
+
+
+### Bug Fixes
+
+* **wm:** let tiles be dragged right after paw places them ([b69aece](https://github.com/pseudobun/paw/commit/b69aece9f32a664d6b70bda67a2c20286a258f1c))
+
+## [0.1.0-beta.42](https://github.com/pseudobun/paw/compare/v0.1.0-beta.41...v0.1.0-beta.42) (2026-11-30)
+
+
+### Bug Fixes
+
+* **wm:** open new dialogs on the focused workspace ([#124](https://github.com/pseudobun/paw/issues/124)) ([b107274](https://github.com/pseudobun/paw/commit/b107274bb21ec1a6d9d8126abd5c3fbf6b7dd903))
+
+## [0.1.0-beta.41](https://github.com/pseudobun/paw/compare/v0.1.0-beta.40...v0.1.0-beta.41) (2026-11-25)
+
+
+### Bug Fixes
+
+* **wm:** apply setups without waiting on running apps that have no window ([b6b9495](https://github.com/pseudobun/paw/commit/b6b949516a28cb52c9cd6349d10590e5a75709ee))
+
 ## [0.1.0-beta.40](https://github.com/pseudobun/paw/compare/v0.1.0-beta.39...v0.1.0-beta.40) (2026-11-23)
 
 

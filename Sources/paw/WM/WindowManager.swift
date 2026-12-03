@@ -459,6 +459,11 @@ final class WindowManager {
     /// waits on an app.
     func resync() {
         guard !displays.isEmpty, !animator.isRunning, !overview.isOpen else { return }
+        // Mid-drag the window is where the pointer takes it: look again once the button is up.
+        if NSEvent.pressedMouseButtons & 1 != 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.resync() }
+            return
+        }
         let screens = displays.map(\.frame)
         let visible = Set(displays.map(\.workspace))
         var relayout = false
@@ -479,6 +484,12 @@ final class WindowManager {
             }
             if relayout { layoutVisible(animated: false) }
         }
+    }
+
+    /// The left button is down on the window (a little slack for its edges) and no seam is being
+    /// dragged: its moves are the user's, not paw's or its app's.
+    static func userDragging(buttons: Int, pointer: CGPoint, frame: CGRect, seamDragging: Bool) -> Bool {
+        buttons & 1 != 0 && !seamDragging && frame.insetBy(dx: -6, dy: -6).contains(pointer)
     }
 
     /// Somewhere else, not just another size (apps with a minimum size keep theirs).
@@ -659,8 +670,10 @@ final class WindowManager {
         guard ["AXStandardWindow", "AXDialog", "AXFloatingWindow"].contains(subrole) else { return nil }
         // Qt draws its menus as floating windows at the menu level: managing one would focus it
         // and, with mouseFollowsFocus, warp the pointer onto an item that opens the next submenu.
-        let layer = Self.layer(of: id)
-        if let layer, Self.isMenuLayer(layer) { return nil }
+        // Such a window is announced before the window server has it, so it has no layer yet:
+        // wait for one (windowCreated asks again) rather than take it for a dialog.
+        guard let layer = Self.layer(of: id) else { return nil }
+        if Self.isMenuLayer(layer) { return nil }
         guard el.bool(kAXMinimizedAttribute) != true, el.bool("AXFullScreen") != true else { return nil }
         let appName = NSRunningApplication(processIdentifier: pid)?.localizedName ?? ""
         let title = el.string(kAXTitleAttribute) ?? ""
@@ -673,7 +686,7 @@ final class WindowManager {
         if rulePin != nil, pinned == nil, ruleWorkspace == rulePin { ruleWorkspace = nil }
         // A panel that floats itself above normal windows (Ghostty's quick terminal) places
         // itself: managing it would re-centre it off its edge. A manage: true rule still takes it.
-        if subrole == "AXFloatingWindow", let layer, Self.isSelfLayeredPanel(layer),
+        if subrole == "AXFloatingWindow", Self.isSelfLayeredPanel(layer),
            !config.forcesManage(app: appName, title: title) { return nil }
         let frame = el.frame ?? .zero
         let w = Window(id: id, element: el, pid: pid, app: appName, frame: frame)
@@ -696,12 +709,16 @@ final class WindowManager {
         if !initial, presetName != nil, !Self.launchedRecently(pid) {
             presetName = nil
         }
+        // A new dialog or panel (Finder's "Empty Trash?", a save sheet) answers what you just did:
+        // it opens where you are, never on a hidden workspace by preset or another window's ghost.
+        let transient = !initial && subrole != "AXStandardWindow"
+        if transient { presetName = nil }
         var name = pinned ?? state?[id] ?? ruleWorkspace ?? presetName
         if name == nil, initial, let di = displays.indices.first(where: { displays[$0].frame.contains(CGPoint(x: frame.midX, y: frame.midY)) }) {
             name = displays[di].workspace
         }
         // Back where it was before it was minimized, hidden or its app quit.
-        let ghost = state == nil && ruleWorkspace == nil ? takeGhost(app: appName, title: title) : nil
+        let ghost = state == nil && ruleWorkspace == nil && !transient ? takeGhost(app: appName, title: title) : nil
         if let ghost { name = ghost.workspace }
         let ws = workspace(name ?? focusedWorkspace.name)
         if float { w.floatFrame = frame }
@@ -989,7 +1006,12 @@ final class WindowManager {
     /// changes the tile sizes; anything else snaps back.
     private func userMoved(_ w: Window) {
         if w.isHidden { scheduleReparkCheck(w); return }
-        if let until = suppressMoves[w.id], until > Date() {
+        // The left button held on this window: the user is dragging it, even right after paw
+        // placed it (a click focuses, focus can lay out, and paw's own moves are ignored for a while).
+        let pointer = ScreenGeometry.cocoa(fromAX: NSEvent.mouseLocation, primaryHeight: NSScreen.screens.first?.frame.height ?? 0)
+        let grabbed = Self.userDragging(buttons: NSEvent.pressedMouseButtons, pointer: pointer,
+                                        frame: SkyLight.frame(w.id) ?? w.frame, seamDragging: seams.dragging)
+        if let until = suppressMoves[w.id], until > Date(), !grabbed {
             if w.id == focusedID { scheduleBorderRefresh() }
             // The app may be moving it itself: check once it stops.
             if let ws = workspaceOf(w.id), !ws.isFloating(w.id), displayShowing(ws.name) != nil {
@@ -1058,7 +1080,8 @@ final class WindowManager {
                 layout(ws, animated: true)
                 return
             }
-            guard let hit = dropTarget(at: p, dragging: w.id) else { layout(ws, animated: true); return }
+            // Held but never moved off its tile: nothing to drop.
+            guard Self.differs(current, expected), let hit = dropTarget(at: p, dragging: w.id) else { layout(ws, animated: true); return }
             if hit.ws !== ws {
                 // Dropped on another display: it moves to the workspace shown there.
                 focusedDisplay = hit.display
@@ -1166,6 +1189,9 @@ final class WindowManager {
         guard let di = displayShowing(name) else { return }
         // Windows still moving: look again once they've landed.
         if animator.isRunning { scheduleOverflowCheck(name, after: 0.15); return }
+        // A window being dragged is the user's until they let go: putting it back would yank it
+        // out from under the pointer.
+        if NSEvent.pressedMouseButtons & 1 != 0 { scheduleOverflowCheck(name, after: 0.15); return }
         let ws = workspace(name)
         let frames = TreeLayout.windowFrames(ws, in: displays[di].area, gap: config.layout.gap)
         var learned = false, suspect = false
