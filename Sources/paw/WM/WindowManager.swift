@@ -670,8 +670,10 @@ final class WindowManager {
         guard ["AXStandardWindow", "AXDialog", "AXFloatingWindow"].contains(subrole) else { return nil }
         // Qt draws its menus as floating windows at the menu level: managing one would focus it
         // and, with mouseFollowsFocus, warp the pointer onto an item that opens the next submenu.
-        let layer = Self.layer(of: id)
-        if let layer, Self.isMenuLayer(layer) { return nil }
+        // Such a window is announced before the window server has it, so it has no layer yet:
+        // wait for one (windowCreated asks again) rather than take it for a dialog.
+        guard let layer = Self.layer(of: id) else { return nil }
+        if Self.isMenuLayer(layer) { return nil }
         guard el.bool(kAXMinimizedAttribute) != true, el.bool("AXFullScreen") != true else { return nil }
         let appName = NSRunningApplication(processIdentifier: pid)?.localizedName ?? ""
         let title = el.string(kAXTitleAttribute) ?? ""
@@ -684,7 +686,7 @@ final class WindowManager {
         if rulePin != nil, pinned == nil, ruleWorkspace == rulePin { ruleWorkspace = nil }
         // A panel that floats itself above normal windows (Ghostty's quick terminal) places
         // itself: managing it would re-centre it off its edge. A manage: true rule still takes it.
-        if subrole == "AXFloatingWindow", let layer, Self.isSelfLayeredPanel(layer),
+        if subrole == "AXFloatingWindow", Self.isSelfLayeredPanel(layer),
            !config.forcesManage(app: appName, title: title) { return nil }
         let frame = el.frame ?? .zero
         let w = Window(id: id, element: el, pid: pid, app: appName, frame: frame)
