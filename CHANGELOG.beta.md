@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.44](https://github.com/pseudobun/paw/compare/v0.1.0-beta.43...v0.1.0-beta.44) (2026-12-03)
+
+
+### Bug Fixes
+
+* **wm:** keep Qt tooltips and menus from taking focus and the pointer ([f0a0714](https://github.com/pseudobun/paw/commit/f0a07146db90062cca7be41d4d9bce47e6ef3eb3))
+
 ## [0.1.0-beta.43](https://github.com/pseudobun/paw/compare/v0.1.0-beta.42...v0.1.0-beta.43) (2026-11-30)
 
 
