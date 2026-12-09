@@ -935,11 +935,22 @@ final class WindowManager {
     }
 
     /// Some apps announce a window before it has its role and size; try again shortly.
-    private func windowCreated(_ el: AXUIElement, pid: pid_t, retries: Int) {
+    /// An app waking from App Nap (Finder with no windows open) answers its first call slowly and
+    /// is marked slow just before its window arrives: wait out that backoff without spending retries.
+    private func windowCreated(_ el: AXUIElement, pid: pid_t, retries: Int, slowUntil: Date? = nil) {
+        guard el.windowID.map({ windows[$0] == nil }) ?? true else { return }
+        if AXHealth.isSlow(pid) {
+            let until = slowUntil ?? Date().addingTimeInterval(AXHealth.maxBackoff + 1)
+            guard Date() < until else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                self?.windowCreated(el, pid: pid, retries: retries, slowUntil: until)
+            }
+            return
+        }
         if let w = add(el, pid: pid, state: nil, initial: false) {
             focusNew(w.id)
-        } else if retries > 0, el.windowID.map({ windows[$0] == nil }) ?? true {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.windowCreated(el, pid: pid, retries: retries - 1) }
+        } else if retries > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.windowCreated(el, pid: pid, retries: retries - 1, slowUntil: slowUntil) }
         }
     }
 
