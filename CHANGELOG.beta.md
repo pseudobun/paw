@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.45](https://github.com/pseudobun/paw/compare/v0.1.0-beta.44...v0.1.0-beta.45) (2026-12-09)
+
+
+### Bug Fixes
+
+* **wm:** adopt new windows of apps waking from App Nap ([178bf98](https://github.com/pseudobun/paw/commit/178bf985f00673cf9b0280fc0cdce2f1e426580e))
+
 ## [0.1.0-beta.44](https://github.com/pseudobun/paw/compare/v0.1.0-beta.43...v0.1.0-beta.44) (2026-12-03)
 
 
