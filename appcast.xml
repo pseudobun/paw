@@ -7,7 +7,7 @@
     <language>en</language>
     <item>
       <title>paw 0.1.0-beta.45</title>
-      <pubDate>Wed, 09 Dec 2026 08:55:05 +0000</pubDate>
+      <pubDate>Wed, 09 Dec 2026 09:31:28 +0000</pubDate>
       <sparkle:version>192</sparkle:version>
       <sparkle:shortVersionString>0.1.0-beta.45</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
@@ -15,7 +15,7 @@
 <ul>
 <li><b>wm:</b> adopt new windows of apps waking from App Nap (<a href="https://github.com/pseudobun/paw/commit/178bf985f00673cf9b0280fc0cdce2f1e426580e">178bf98</a>)</li>
 </ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.45">Release on GitHub</a></p>]]></description>
-      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.45/paw-0.1.0-beta.45-macos.zip" type="application/octet-stream" sparkle:edSignature="p5SnhfWTsE0VIl2h5IJNjaVO+40a2u/z8Zk5BzYwR7JtoCgYfcJY9jS2julJgd0NQUaKUNc+LHTvtLHyziBzAg==" length="3842232"/>
+      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.45/paw-0.1.0-beta.45-macos.zip" type="application/octet-stream" sparkle:edSignature="ZG0Uobw9HjxfJ7A6BkTq4/f7Fh1YhxXEZXw1IvTbAMAyE5ZWrXY/2lSlnkc8n0NeMZDzGXSSE4pYlH0lYHuUCQ==" length="3842177"/>
     </item>
     <item>
       <title>paw 0.1.0-beta.44</title>
