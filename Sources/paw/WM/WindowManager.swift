@@ -469,7 +469,7 @@ final class WindowManager {
         var relayout = false
         AXQueue.run {
             for w in windows.values {
-                guard !w.isMoving, let ws = workspaceOf(w.id), let f = SkyLight.frame(w.id) else { continue }
+                guard !w.isMoving, !w.isFullscreen, let ws = workspaceOf(w.id), let f = SkyLight.frame(w.id) else { continue }
                 if w.isHidden {
                     guard Self.showsOnScreen(f, displays: screens) else { continue }
                     Log.app.info("resync: parking \(w.app, privacy: .public) again")
@@ -773,6 +773,7 @@ final class WindowManager {
         windows[id] = nil
         suppressMoves[id] = nil
         reparkChecks.removeValue(forKey: id)?.cancel()
+        fullscreenChecks.removeValue(forKey: id)?.cancel()
         reparks[id] = nil
         minimumBackoff[id] = nil
         if lastFocusReported == id { lastFocusReported = nil }
@@ -915,11 +916,16 @@ final class WindowManager {
         case .focused(let pid):
             syncFocus(pid)
         case .moved(let el):
-            if let w = window(for: el) { w.borderNeedsRefresh = true; userMoved(w) }
+            if let w = window(for: el) {
+                w.borderNeedsRefresh = true
+                if fullscreenChanged(w) { return }
+                userMoved(w)
+            }
         case .resized(let el):
             if let w = window(for: el) {
                 w.invalidateCornerRadius()
                 w.borderNeedsRefresh = true
+                if fullscreenChanged(w) { return }
                 userMoved(w)
             }
         case .titleChanged(let el):
@@ -932,6 +938,68 @@ final class WindowManager {
                 }
             }
         }
+    }
+
+    /// Rechecks of full-screen windows, once their transition's moves settle.
+    private var fullscreenChecks: [WindowID: DispatchWorkItem] = [:]
+
+    /// A window going into or out of macOS full screen moves and resizes several times. In full
+    /// screen paw leaves it alone; back out, it goes on its tile again. True while it's in full
+    /// screen (the event is not the user's).
+    private func fullscreenChanged(_ w: Window) -> Bool {
+        if !w.isFullscreen {
+            // Only a window covering a whole display is asked (asking the app on every move
+            // would cost a call per animation frame).
+            guard let f = SkyLight.frame(w.id), Self.coversDisplay(f, displays: displays.map(\.frame)),
+                  w.reportsFullscreen else { return false }
+            enterFullscreen(w)
+        }
+        // The attribute can lag the last frame of the transition: look again once it settles.
+        fullscreenChecks[w.id]?.cancel()
+        let work = DispatchWorkItem { [weak self, weak w] in
+            guard let self, let w, self.windows[w.id] === w else { return }
+            self.fullscreenChecks[w.id] = nil
+            if w.isFullscreen, !w.reportsFullscreen { self.exitFullscreen(w) }
+        }
+        fullscreenChecks[w.id] = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+        return true
+    }
+
+    static func coversDisplay(_ frame: CGRect, displays: [CGRect]) -> Bool {
+        displays.contains { d in
+            abs(d.minX - frame.minX) <= 2 && abs(d.minY - frame.minY) <= 2
+                && abs(d.width - frame.width) <= 2 && abs(d.height - frame.height) <= 2
+        }
+    }
+
+    private func enterFullscreen(_ w: Window) {
+        Log.app.info("\(w.app, privacy: .public) entered full screen")
+        w.isFullscreen = true
+        animator.cancel(w.id)
+        dragTimer?.invalidate()
+        dragTimer = nil
+        dropPreview.hide()
+        overflowSuspects[w.id] = nil
+    }
+
+    private func exitFullscreen(_ w: Window) {
+        Log.app.info("\(w.app, privacy: .public) left full screen")
+        w.isFullscreen = false
+        // A minimum learned from the full-screen frame would keep it parked.
+        windowMins[w.id] = nil
+        overflowSuspects[w.id] = nil
+        for ws in workspaces.values { ws.windowMins[w.id] = nil }
+        _ = w.readFrame()
+        guard let ws = workspaceOf(w.id) else { return }
+        if displayShowing(ws.name) == nil {
+            hide(w, from: ws)
+            return
+        }
+        // Not where paw last put it: placed again, not animated from a stale frame.
+        if !ws.isFloating(w.id) { w.isHidden = true }
+        layout(ws, animated: false)
+        if ws.focused == w.id, ws === focusedWorkspace { focusWindow(w.id, warp: false) }
     }
 
     /// Some apps announce a window before it has its role and size; try again shortly.
@@ -1144,7 +1212,7 @@ final class WindowManager {
             // placeholder takes the tile (the stack's indicator still goes through it).
             let topCramped = t.activeWindow.map { isCramped($0, in: frames) } ?? false
             for id in t.windows {
-                guard let w = windows[id], let r = frames[id] else { continue }
+                guard let w = windows[id], let r = frames[id], !w.isFullscreen else { continue }
                 Performance.count("layout_windows")
                 if topCramped || isCramped(id, in: frames) {
                     if !w.isHidden { hide(w, from: ws) }
@@ -1207,7 +1275,7 @@ final class WindowManager {
         let frames = TreeLayout.windowFrames(ws, in: displays[di].area, gap: config.layout.gap)
         var learned = false, suspect = false
         for t in ws.tiles {
-            guard let id = t.activeWindow, let w = windows[id], !w.isHidden, let r = frames[id], ws.zoomed != id,
+            guard let id = t.activeWindow, let w = windows[id], !w.isHidden, !w.isFullscreen, let r = frames[id], ws.zoomed != id,
                   let actual = w.element.frame else { continue }
             let over = CGSize(width: actual.width > r.width + 4 ? actual.width : 0, height: actual.height > r.height + 4 ? actual.height : 0)
             guard over.width > 0 || over.height > 0 else {
@@ -1220,6 +1288,12 @@ final class WindowManager {
                     w.frame = actual
                     w.setFrame(r)
                 }
+                continue
+            }
+            // Going into full screen, not a minimum size: left alone until it comes back.
+            if w.reportsFullscreen {
+                enterFullscreen(w)
+                _ = fullscreenChanged(w)
                 continue
             }
             // After an animation the app has had its frames; a second look only when it's still resizing.
@@ -1540,6 +1614,8 @@ final class WindowManager {
     /// macOS keeps windows that are fully off screen from moving).
     private func hide(_ w: Window, from ws: Workspace) {
         Performance.count("hidden_requests")
+        // macOS keeps a full-screen window on its own Space: there is nothing to park.
+        if w.isFullscreen { return }
         if ws.isFloating(w.id), !w.isHidden {
             // Still on its way somewhere: where it's going is where it is.
             if !w.isMoving { _ = w.readFrame() }

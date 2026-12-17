@@ -12,6 +12,10 @@ final class Window {
     /// Where a floating window was before its workspace was hidden.
     var floatFrame: CGRect?
     var isHidden = false
+    /// In macOS full screen (its own Space, as a video player puts it there): paw leaves it be
+    /// until it comes back, or it would learn the screen as its minimum size and park it.
+    var isFullscreen = false
+    var reportsFullscreen: Bool { element.bool("AXFullScreen") ?? false }
     /// Whether it floats without a rule (a dialog, a fixed size), for applying changed rules.
     var nativeFloat = NativeFloat.none
     /// Observed border bounds stay separate from the queued layout target in `frame`.
