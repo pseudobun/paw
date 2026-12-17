@@ -6,6 +6,18 @@
     <description>paw releases</description>
     <language>en</language>
     <item>
+      <title>paw 0.1.0-beta.46</title>
+      <pubDate>Thu, 17 Dec 2026 09:10:26 +0000</pubDate>
+      <sparkle:version>194</sparkle:version>
+      <sparkle:shortVersionString>0.1.0-beta.46</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<style>body{font:13px -apple-system,sans-serif;margin:12px 14px;color:#222}h3{font-size:13px;margin:12px 0 4px}ul{padding-left:18px;margin:4px 0}li{margin:2px 0}code{font:12px ui-monospace,monospace}a{color:#0a64d0}@media(prefers-color-scheme:dark){body{color:#ddd}a{color:#6ab0ff}}</style><h3>Bug Fixes</h3>
+<ul>
+<li><b>wm:</b> keep native full-screen windows from being parked as cramped (<a href="https://github.com/pseudobun/paw/commit/37072998bc8a521cc8c469f56f2796630d712a23">3707299</a>)</li>
+</ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.46">Release on GitHub</a></p>]]></description>
+      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.46/paw-0.1.0-beta.46-macos.zip" type="application/octet-stream" sparkle:edSignature="yKeZ+q0aHwRdFDwH1CbasufuGeZob/tNjjCtFx727Qb+02kAyqLal5Jlt7WAWHwrCCcvi5twBaMtSJ7QNjTRCA==" length="3845715"/>
+    </item>
+    <item>
       <title>paw 0.1.0-beta.45</title>
       <pubDate>Wed, 09 Dec 2026 09:31:28 +0000</pubDate>
       <sparkle:version>192</sparkle:version>
@@ -239,18 +251,6 @@
 <li><b>hud:</b> glide the edge markers to a new neighbour like the tip bar's islands (<a href="https://github.com/pseudobun/paw/issues/91">#91</a>) (<a href="https://github.com/pseudobun/paw/commit/38fd059aaa2dd9efe959a667be22cfa794654c7c">38fd059</a>)</li>
 </ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.27">Release on GitHub</a></p>]]></description>
       <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.27/paw-0.1.0-beta.27-macos.zip" type="application/octet-stream" sparkle:edSignature="ZSHyRvMRIpMcKy76ANEqoz6H3Hnrf3T/3Sxh7Pf8W/nOtCKJNDQxDqpMYTyiZJy58nbm/oRAGneFyfPDOkHaBg==" length="3679043"/>
-    </item>
-    <item>
-      <title>paw 0.1.0-beta.26</title>
-      <pubDate>Thu, 12 Nov 2026 23:37:01 +0000</pubDate>
-      <sparkle:version>145</sparkle:version>
-      <sparkle:shortVersionString>0.1.0-beta.26</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<style>body{font:13px -apple-system,sans-serif;margin:12px 14px;color:#222}h3{font-size:13px;margin:12px 0 4px}ul{padding-left:18px;margin:4px 0}li{margin:2px 0}code{font:12px ui-monospace,monospace}a{color:#0a64d0}@media(prefers-color-scheme:dark){body{color:#ddd}a{color:#6ab0ff}}</style><h3>Features</h3>
-<ul>
-<li><b>indicator:</b> glide the stack highlight to the window on top like the tip bar (<a href="https://github.com/pseudobun/paw/issues/88">#88</a>) (<a href="https://github.com/pseudobun/paw/commit/3229156284fd113f986758ca6ffb5cfadc82b9ec">3229156</a>)</li>
-</ul><p><a href="https://github.com/pseudobun/paw/releases/tag/v0.1.0-beta.26">Release on GitHub</a></p>]]></description>
-      <enclosure url="https://github.com/pseudobun/paw/releases/download/v0.1.0-beta.26/paw-0.1.0-beta.26-macos.zip" type="application/octet-stream" sparkle:edSignature="0f1Lp0Am4h0gwOCb6nK/R+I2DhJRpvbwmDO1LnOVfKVejHbPcaw2wvWKTM5KSSwupS8jZ9mNNJB+Xjj10jfyCQ==" length="3673723"/>
     </item>
   </channel>
 </rss>
