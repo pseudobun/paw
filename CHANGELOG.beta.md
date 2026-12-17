@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.46](https://github.com/pseudobun/paw/compare/v0.1.0-beta.45...v0.1.0-beta.46) (2026-12-17)
+
+
+### Bug Fixes
+
+* **wm:** keep native full-screen windows from being parked as cramped ([3707299](https://github.com/pseudobun/paw/commit/37072998bc8a521cc8c469f56f2796630d712a23))
+
 ## [0.1.0-beta.45](https://github.com/pseudobun/paw/compare/v0.1.0-beta.44...v0.1.0-beta.45) (2026-12-09)
 
 
