@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.47](https://github.com/pseudobun/paw/compare/v0.1.0-beta.46...v0.1.0-beta.47) (2026-12-30)
+
+
+### Bug Fixes
+
+* **wm:** hide overlays on a display with a full-screen window ([d3d1697](https://github.com/pseudobun/paw/commit/d3d16978fe42b0069cfd84452fa2fec26129783e))
+
 ## [0.1.0-beta.46](https://github.com/pseudobun/paw/compare/v0.1.0-beta.45...v0.1.0-beta.46) (2026-12-17)
 
 
