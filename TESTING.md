@@ -83,6 +83,11 @@ Do not stream logs during an idle measurement.
 - [ ] Overview: drag a workspace card onto another display → "Move workspace N here", drop → it moves
 - [ ] Unplug a display whose workspaces have windows: preset apps land on their preset workspace, the rest on `+N` (first in the bar); `paw workspace +N` goes there; moving the last one out makes `+N` disappear; empty workspaces of that display are gone
 
+## Full screen
+
+- [ ] ⌃⌘F in a browser, and a player's own full screen (mpv `--native-fs=no`): that display's stack indicators, edge islands and focus border go, other displays keep theirs; all back after, also when the player quits
+- [ ] `paw hide` → indicators and edge islands go and stay gone through a workspace switch; `paw show` → back
+
 ## Overview
 
 - [ ] `border.enabled: true` (Settings → Look → Focus border) → a line around the focused window; follows focus, swaps, stacks, floating windows; around a focused placeholder too; colour/width change live

@@ -398,6 +398,8 @@ config. The Settings window writes the same file, so people and agents can both 
 - **Stack indicators**: a vertical island next to each stack with one app icon per window, each
   in the app's own colour (picked from its app icon); click focuses, scroll cycles, hover shows
   the title
+- **Full screen**: the stack indicators, edge islands and focus border stay off a display while a
+  full-screen window is on it, native or an app's own, and come back after
 - **Modes**: `hyper+r` turns on resize mode (arrows or hjkl grow, with shift shrink, `esc`
   leaves) with an island at the top of the screen; define your own key modes in `modes`
 - **Rules**: float or ignore apps and windows by name/title, send apps to workspaces
@@ -667,7 +669,7 @@ Bindings and the CLI take the same commands; chain several with `;`
 | `exec <shell command>` | Run something (`exec open -a Terminal`) |
 
 paw itself: `paw status`, `paw query [--json]`, `paw subscribe [events] [--reconnect] [--exec cmd]`, `paw setups [--json]`, `paw settings`,
-`paw hide|show` (indicators), `paw update`, `paw reload`, `paw config path|check|show|template|format`,
+`paw hide|show` (stack indicators and edge islands), `paw update`, `paw reload`, `paw config path|check|show|template|format`,
 `paw icon <app>`, `paw color <app>`, `paw theme [list|<name>]`, `paw preview out.png`, `paw quit`.
 
 ## Development

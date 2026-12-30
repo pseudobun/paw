@@ -76,7 +76,7 @@ enum CLI {
                               setupChanged configReloaded (default: all). --reconnect waits for paw
                               and starts over when it restarts; --exec runs a command per event
                               ($PAW_EVENT, $PAW_SEQ, $PAW_DATA) instead of printing it
-          hide | show         hide / show the stack indicators
+          hide | show         hide / show the stack indicators and edge islands
           reload              reload ~/.config/paw/config.json5 and print problems
           config path | check | show | template | format
           icon <app name>     the sketchybar-app-font glyph for an app

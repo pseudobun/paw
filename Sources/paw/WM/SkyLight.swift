@@ -76,10 +76,12 @@ enum SkyLight {
     }
 
     /// Live topology: com.apple.spaces preferences can retain a disconnected display's old layout.
-    static func nativeDesktopCounts() -> [Int]? {
-        guard let mainConnection, let copyManagedSpaces,
-              let list = copyManagedSpaces(mainConnection())?.takeRetainedValue() as? [[String: Any]] else { return nil }
-        return nativeDesktopCounts(in: list)
+    static func nativeDesktopCounts() -> [Int]? { managedSpaces().flatMap { nativeDesktopCounts(in: $0) } }
+
+    /// Each display's Spaces and the one it shows.
+    static func managedSpaces() -> [[String: Any]]? {
+        guard let mainConnection, let copyManagedSpaces else { return nil }
+        return copyManagedSpaces(mainConnection())?.takeRetainedValue() as? [[String: Any]]
     }
 
     static func nativeDesktopCounts(in displays: [[String: Any]]) -> [Int]? {

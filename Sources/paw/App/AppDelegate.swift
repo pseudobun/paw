@@ -259,8 +259,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Log.app.error("cli: \(error.localizedDescription, privacy: .public)")
                 return ["error": "\(error)"]
             }
-        case "hide": wm.indicators.setHidden(true)
-        case "show": wm.indicators.setHidden(false)
+        case "hide": wm.setOverlaysHidden(true)
+        case "show": wm.setOverlaysHidden(false)
         case "reload":
             settings.load(force: true)
             return ["error": settings.error ?? "", "warnings": settings.warnings.joined(separator: "\n")]

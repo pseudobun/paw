@@ -100,6 +100,9 @@ final class WindowManager {
     private var borderHeldFor: WindowID?
     private var dragMonitor: Any?
     let edges = EdgeMarkers()
+    let fullScreen = FullScreenWatcher()
+    /// `paw hide`: no stack indicators or edge islands until `paw show`.
+    private var overlaysHidden = false
     /// The workspace each display showed when the edge islands / the HUD were last drawn, to tell
     /// which way a switch went.
     private var edgesShowed: [CGDirectDisplayID: String] = [:]
@@ -157,6 +160,7 @@ final class WindowManager {
         hotkeys.run = { [weak self] in self?.run($0) }
         indicators.onFocus = { [weak self] id in self?.focusWindow(id, warp: false) }
         edges.onClick = { [weak self] name in self?.show(name) }
+        fullScreen.onChange = { [weak self] in self?.updateIndicators() }
         configChanged()
         // A placeholder gives paw the keyboard, and paw has no menu: ⌘Q and ⌘W go to the app and
         // window it stands in for. Key bindings take theirs first; Settings or the overview
@@ -253,7 +257,10 @@ final class WindowManager {
         observers.append(ws.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main,
                                         using: unlocked))
         // Catches windows that vanish without any notification (see pruneDead).
-        pruneTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.pruneDead() }
+        pruneTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            self?.pruneDead()
+            if self?.screensAsleep == false { self?.fullScreen.refresh() }
+        }
         pruneTimer?.tolerance = 0.5
         observers.append(ws.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
             self?.screensAsleep = true
@@ -261,6 +268,7 @@ final class WindowManager {
         observers.append(ws.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.screensAsleep = false
         })
+        fullScreen.start()
         layoutAll(animated: false)
         if setupChanged { applySetup() }
         if let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier { syncFocus(pid, force: true) }
@@ -438,6 +446,7 @@ final class WindowManager {
             }
         }
         indicators.reset()
+        fullScreen.refresh()
         layoutAll(animated: false)
         updateIndicators()
         if setupChanged { applySetup() }
@@ -674,7 +683,7 @@ final class WindowManager {
         // wait for one (windowCreated asks again) rather than take it for a dialog.
         guard let layer = Self.layer(of: id) else { return nil }
         if Self.isMenuLayer(layer) { return nil }
-        guard el.bool(kAXMinimizedAttribute) != true, el.bool("AXFullScreen") != true else { return nil }
+        guard el.bool(kAXMinimizedAttribute) != true, el.bool("AXFullScreen") != true, !isBorderlessFullScreen(id) else { return nil }
         let appName = NSRunningApplication(processIdentifier: pid)?.localizedName ?? ""
         let title = el.string(kAXTitleAttribute) ?? ""
         if config.ignores(app: appName, title: title) { return nil }
@@ -943,15 +952,46 @@ final class WindowManager {
     /// Rechecks of full-screen windows, once their transition's moves settle.
     private var fullscreenChecks: [WindowID: DispatchWorkItem] = [:]
 
-    /// A window going into or out of macOS full screen moves and resizes several times. In full
+    /// In macOS full screen, or its app made it borderless over a whole display (a player's or a
+    /// game's own full screen; a maximized window keeps its rounded corners).
+    private func isFullScreen(_ w: Window) -> Bool {
+        w.reportsFullscreen || isBorderlessFullScreen(w.id)
+    }
+
+    private func isBorderlessFullScreen(_ id: WindowID) -> Bool {
+        let screens = displays.map(\.frame)
+        // Off its display counts too: paw's own move can push it there before paw knows.
+        guard let f = SkyLight.frame(id), Self.coversDisplay(f, displays: screens) || Self.displacedOrigin(f, displays: screens) != nil
+        else { return false }
+        return SkyLight.cornerRadius(id) == 0
+    }
+
+    /// A window going into or out of full screen moves and resizes several times. In full
     /// screen paw leaves it alone; back out, it goes on its tile again. True while it's in full
     /// screen (the event is not the user's).
-    private func fullscreenChanged(_ w: Window) -> Bool {
+    private func fullscreenChanged(_ w: Window, settled: Bool = false) -> Bool {
         if !w.isFullscreen {
             // Only a window covering a whole display is asked (asking the app on every move
             // would cost a call per animation frame).
-            guard let f = SkyLight.frame(w.id), Self.coversDisplay(f, displays: displays.map(\.frame)),
-                  w.reportsFullscreen else { return false }
+            guard let f = SkyLight.frame(w.id) else { return false }
+            let covers = Self.coversDisplay(f, displays: displays.map(\.frame))
+            guard covers ? isFullScreen(w) : isBorderlessFullScreen(w.id) else {
+                if !covers { return false }
+                // A window going borderless gets its size a moment before it loses its rounded
+                // corners: decide then, or paw would put it back on its tile first.
+                guard settled else {
+                    fullscreenChecks[w.id]?.cancel()
+                    let work = DispatchWorkItem { [weak self, weak w] in
+                        guard let self, let w, self.windows[w.id] === w else { return }
+                        self.fullscreenChecks[w.id] = nil
+                        if !self.fullscreenChanged(w, settled: true) { self.userMoved(w) }
+                    }
+                    fullscreenChecks[w.id] = work
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
+                    return true
+                }
+                return false
+            }
             enterFullscreen(w)
         }
         // The attribute can lag the last frame of the transition: look again once it settles.
@@ -959,7 +999,7 @@ final class WindowManager {
         let work = DispatchWorkItem { [weak self, weak w] in
             guard let self, let w, self.windows[w.id] === w else { return }
             self.fullscreenChecks[w.id] = nil
-            if w.isFullscreen, !w.reportsFullscreen { self.exitFullscreen(w) }
+            if w.isFullscreen, !self.isFullScreen(w) { self.exitFullscreen(w) }
         }
         fullscreenChecks[w.id] = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
@@ -973,10 +1013,29 @@ final class WindowManager {
         }
     }
 
+    /// Where a window as big as its display belongs when it isn't there.
+    static func displacedOrigin(_ frame: CGRect, displays: [CGRect]) -> CGPoint? {
+        guard let d = displays.first(where: { $0.contains(CGPoint(x: frame.midX, y: frame.midY)) }), differs(frame, d),
+              coversDisplay(CGRect(origin: d.origin, size: frame.size), displays: [d]) else { return nil }
+        return d.origin
+    }
+
     private func enterFullscreen(_ w: Window) {
         Log.app.info("\(w.app, privacy: .public) entered full screen")
         w.isFullscreen = true
         animator.cancel(w.id)
+        // The first events of a window going borderless look like it left its tile: a move back
+        // may be under way already and land after this.
+        for delay in [0, 0.1, 0.25] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak w] in
+                guard let self, let w, self.windows[w.id] === w, w.isFullscreen, let f = SkyLight.frame(w.id),
+                      let origin = Self.displacedOrigin(f, displays: self.displays.map(\.frame)),
+                      SkyLight.cornerRadius(w.id) == 0 else { return }
+                w.setPosition(origin)
+                self.fullScreen.refreshSoon()
+            }
+        }
+        fullScreen.refreshSoon()
         dragTimer?.invalidate()
         dragTimer = nil
         dropPreview.hide()
@@ -986,6 +1045,7 @@ final class WindowManager {
     private func exitFullscreen(_ w: Window) {
         Log.app.info("\(w.app, privacy: .public) left full screen")
         w.isFullscreen = false
+        fullScreen.refreshSoon()
         // A minimum learned from the full-screen frame would keep it parked.
         windowMins[w.id] = nil
         overflowSuspects[w.id] = nil
@@ -1291,7 +1351,7 @@ final class WindowManager {
                 continue
             }
             // Going into full screen, not a minimum size: left alone until it comes back.
-            if w.reportsFullscreen {
+            if isFullScreen(w) {
                 enterFullscreen(w)
                 _ = fullscreenChanged(w)
                 continue
@@ -1413,7 +1473,8 @@ final class WindowManager {
     /// The focus border follows the window's observed bounds, or the placeholder's tile.
     private func updateBorder(cramped: Set<WindowID>) {
         guard config.border.enabled, !overview.isOpen, let id = focusedID, let w = windows[id],
-              let ws = workspaceOf(id), let di = displayShowing(ws.name) else { border.hide(); return }
+              let ws = workspaceOf(id), let di = displayShowing(ws.name),
+              !fullScreen.displays.contains(displays[di].id) else { border.hide(); return }
         let placeholder = cramped.contains(id)
         let frontPid = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let justFocused = pawFocus.map { $0.id == id && Date().timeIntervalSince($0.at) < 1 } ?? false
@@ -3043,7 +3104,7 @@ final class WindowManager {
         indicatorRefreshes += 1
         var stacks: [Stack] = []
         let focused = NSWorkspace.shared.frontmostApplication.flatMap { _ in focusedID }
-        for (di, d) in displays.enumerated() {
+        for (di, d) in displays.enumerated() where !fullScreen.displays.contains(d.id) {
             let ws = workspace(d.workspace)
             let frames = TreeLayout.tileFrames(ws, in: d.area, gap: config.layout.gap)
             for t in ws.tiles where t.windows.count > 1 && !(ws.zoomed.map { t.windows.contains($0) } ?? false) {
@@ -3078,12 +3139,18 @@ final class WindowManager {
         updateEdges()
     }
 
+    func setOverlaysHidden(_ hidden: Bool) {
+        overlaysHidden = hidden
+        indicators.setHidden(hidden)
+        updateEdges()
+    }
+
     /// The edge islands: on each display, the workspaces `workspace prev|next` would show there.
     private func updateEdges() {
-        guard config.hud.edges else { edges.hideAll(); return }
+        guard config.hud.edges, !overlaysHidden else { edges.hideAll(); return }
         let names = numbered
         var markers: [EdgeMarkers.Marker] = []
-        for (di, d) in displays.enumerated() {
+        for (di, d) in displays.enumerated() where !fullScreen.displays.contains(d.id) {
             guard let i = names.firstIndex(of: d.workspace), names.count > 1 else { continue }
             for step in [-1, 1] {
                 var j = i + step
