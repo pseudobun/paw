@@ -377,7 +377,10 @@ config. The Settings window writes the same file, so people and agents can both 
   `paw initiate <setup>` (or the menu bar icon, or hop's "Set Workspace") forces one.
   Automatic switching is optional: `autoSwitchSetups: false` (menu bar → Switch Automatically)
   keeps the setup in use until you pick one, and a setup's `autoSwitch` overrides it. Several
-  setups for the same displays: paw takes the one you picked last for them, else the first by name
+  setups for the same displays: paw takes the one you picked last for them, else the first by name.
+  A setup with `quitOthers: true` clears the desk: picking it quits the apps only the other presets
+  name (Finder just closes its windows), and `unassignedWorkspace: "1"` gathers the rest on one
+  workspace
 - **Settings window** (menu bar icon → Settings…, or `paw settings`) for every key, laid out like
   System Settings; it writes the same commented JSON5 file, so people and agents can keep editing
   the file too. On the pages about the indicators' look, every indicator shows around the window
@@ -497,7 +500,7 @@ Setting `bindings` or `rules` replaces the default list, so start from the ones 
 | `bindings` | `"key": "command"`; modifiers `cmd ctrl alt shift fn hyper meh` and `lalt/ralt lcmd/rcmd lctrl/rctrl lshift/rshift`, a key name or a keycode like `0x18` |
 | `modes` | `"name": { "key": "command" }`; while `mode <name>` is on its keys come first. Default: `resize` |
 | `workspaces` | `"name": { layout, axis, tiles: [{ apps: ["Discord", "Spotify"], size: 1, title?, launch? }, …], display: "builtin" }` |
-| `setups` | `"name": { displays: ["builtin", "DELL"], focus, autoSwitch?, workspaces: { … } }` |
+| `setups` | `"name": { displays: ["builtin", "DELL"], focus, autoSwitch?, quitOthers?, unassignedWorkspace?, workspaces: { … } }` |
 | `autoSwitchSetups` | `true`: switch to the setup matching the displays when they change; `false`: keep the one in use until you pick another |
 | `initiate` | `apps` ([] = every plain app name in the presets), `focus` (""), `timeout` (15 s) |
 | `rules` | `{ app, title?, unlessTitle?, manage?, float?, workspace?, always? }`; `app`/`title` are names or `/regex/`; `always: true` keeps the windows on `workspace` (on open, at start, after a reload) and shows it when one opens, unless that workspace doesn't exist |

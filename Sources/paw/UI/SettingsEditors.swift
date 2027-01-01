@@ -135,6 +135,15 @@ extension SettingsController {
                 write { $0.setups[name]?.autoSwitch = v.isEmpty ? nil : v == "on" }
             }
             card.add(rowStack([textColumn("Switch automatically", "When these displays connect. Default follows the switch above."), auto]))
+            let quit = popup([("off", "Off"), ("on", "On")], selected: setup.quitOthers ? "on" : "off", width: 140) { [unowned self] v in
+                write { $0.setups[name]?.quitOthers = v == "on" }
+            }
+            card.add(rowStack([textColumn("Quit other apps", "Picking this setup quits the apps only the other presets name."), quit]))
+            let unplaced = textField(setup.unassignedWorkspace ?? "", placeholder: "layout's", width: 240) { [unowned self] t in
+                let v = t.stringValue.trimmingCharacters(in: .whitespaces)
+                write { $0.setups[name]?.unassignedWorkspace = v.isEmpty ? nil : v }
+            }
+            card.add(rowStack([textColumn("Unplaced apps go to", "A workspace; empty keeps the layout's setting."), unplaced]))
             card.add(rowStack([textColumn("Remove this setup", nil), button("Remove") { [unowned self] in
                 endEditing()
                 write(rebuild: true) { $0.setups[name] = nil }

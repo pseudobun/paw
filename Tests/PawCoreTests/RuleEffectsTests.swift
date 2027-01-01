@@ -83,6 +83,26 @@ struct RuleEffectsTests {
         #expect(Array(c.presets(setup: "gone").keys) == ["code"])
     }
 
+    @Test func quitOthersQuitsAppsOnlyOtherPresetsName() {
+        var c = PawConfig()
+        c.workspaces = ["1": .init(tiles: [.init(apps: ["Mail"])])]
+        c.setups = ["home": .init(displays: ["DELL"], workspaces: ["1": .init(tiles: [.init(apps: ["Brave", "/^T3/", "Zed"])])]),
+                    "empty": .init(displays: ["builtin"], workspaces: ["1": .init(tiles: [.init(apps: ["Zed"])])],
+                                   quitOthers: true, unassignedWorkspace: "1")]
+        #expect(["Mail", "Brave", "T3 Code"].allSatisfy { c.quits(app: $0, setup: "empty") })
+        // Its own apps, and apps no preset names, stay.
+        #expect(!c.quits(app: "Zed", setup: "empty"))
+        #expect(!c.quits(app: "Notes", setup: "empty"))
+        #expect(!c.quits(app: "Mail", setup: "home"))
+        #expect(!c.quits(app: "Mail", setup: nil))
+        c.initiate.apps = ["Mail"]
+        #expect(!c.quits(app: "Mail", setup: "empty"))
+        c.layout.unassignedWorkspace = "4"
+        #expect(c.unassignedWorkspace(setup: "empty") == "1")
+        #expect(c.unassignedWorkspace(setup: "home") == "4")
+        #expect(c.unassignedWorkspace(setup: nil) == "4")
+    }
+
     @Test func surplusWorkspacesAreEmptyNumberedOnesAboveTheCount() {
         var l = PawConfig.Layout()
         l.workspaces = 3

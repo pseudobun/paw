@@ -94,6 +94,8 @@ public enum ConfigTemplate {
           // above, every display shows its pinned workspace and windows move where the presets say.
           // Several setups for the same displays: paw takes the one you picked last for them, else the
           // first by name; autoSwitch: false keeps one for picking by hand.
+          // quitOthers: true quits the apps only the other presets name when you pick the setup;
+          // unassignedWorkspace replaces layout.unassignedWorkspace while it's active.
           setups: {
 
         """
@@ -117,6 +119,8 @@ public enum ConfigTemplate {
                 o += "      displays: [\(s.displays.map(str).joined(separator: ", "))],\n"
                 if !s.focus.isEmpty { o += "      focus: \(str(s.focus)),\n" }
                 if let a = s.autoSwitch { o += "      autoSwitch: \(a),\n" }
+                if s.quitOthers { o += "      quitOthers: true,\n" }
+                if let u = s.unassignedWorkspace { o += "      unassignedWorkspace: \(str(u)),\n" }
                 o += "      workspaces: {\n" + presets(s.workspaces, indent: "        ") + "      },\n"
                 o += "    },\n"
             }

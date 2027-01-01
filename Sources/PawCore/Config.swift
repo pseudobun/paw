@@ -153,12 +153,19 @@ public struct PawConfig: Codable, Equatable, Sendable {
         /// Whether paw switches to this setup by itself when its displays connect; nil follows
         /// `autoSwitchSetups`.
         public var autoSwitch: Bool?
+        /// Picking this setup by hand quits the apps that `workspaces` and the other setups name
+        /// and this one doesn't.
+        public var quitOthers = false
+        /// `layout.unassignedWorkspace` while this setup is active; nil follows it.
+        public var unassignedWorkspace: String?
         public init(displays: [String] = [], workspaces: [String: WorkspacePreset] = [:], focus: String = "",
-                    autoSwitch: Bool? = nil) {
+                    autoSwitch: Bool? = nil, quitOthers: Bool = false, unassignedWorkspace: String? = nil) {
             self.displays = displays
             self.workspaces = workspaces
             self.focus = focus
             self.autoSwitch = autoSwitch
+            self.quitOthers = quitOthers
+            self.unassignedWorkspace = unassignedWorkspace
         }
 
         /// Whether these displays (names, built-in or not) are exactly the ones `displays` asks for.
@@ -545,10 +552,11 @@ extension PawConfig.HUD {
 }
 
 extension PawConfig.Setup {
-    enum CodingKeys: String, CodingKey, CaseIterable { case displays, workspaces, focus, autoSwitch }
+    enum CodingKeys: String, CodingKey, CaseIterable { case displays, workspaces, focus, autoSwitch, quitOthers, unassignedWorkspace }
     public init(from decoder: Decoder) throws {
         let f = Fields(c: try decoder.container(keyedBy: CodingKeys.self))
         try f(.displays, &displays); try f(.workspaces, &workspaces); try f(.focus, &focus); try f(.autoSwitch, &autoSwitch)
+        try f(.quitOthers, &quitOthers); try f(.unassignedWorkspace, &unassignedWorkspace)
     }
 }
 

@@ -2282,6 +2282,7 @@ final class WindowManager {
             if s.matches(connected) { SetupMemory.picked[PawConfig.arrangementKey(connected)] = setup }
             rebuildDisplays()
         }
+        quitOthers()
         let cfg = config.initiate
         let apps = cfg.appsToOpen(presets)
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.localizedName))
@@ -2315,8 +2316,22 @@ final class WindowManager {
         check()
     }
 
+    /// Quits the apps a setup with `quitOthers` leaves out. They quit as with ⌘Q, so one with
+    /// unsaved changes still asks. Finder is the desktop too: only its windows close.
+    private func quitOthers() {
+        for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
+            guard let name = app.localizedName, config.quits(app: name, setup: activeSetup) else { continue }
+            Log.app.info("setup quits \(name, privacy: .public)")
+            guard app.bundleIdentifier == "com.apple.finder" else { app.terminate(); continue }
+            let elements = windows.values.filter { $0.pid == app.processIdentifier }.map(\.element)
+            focusQueue.async {
+                for e in elements { e.element(kAXCloseButtonAttribute)?.perform(kAXPressAction) }
+            }
+        }
+    }
+
     /// Puts everything where the presets in effect say: every preset workspace arranged, windows
-    /// of other apps on `layout.unassignedWorkspace`, each display on one of its own workspaces, then
+    /// of other apps on the unassigned workspace, each display on one of its own workspaces, then
     /// the setup's (or initiate's) focus.
     func applySetup() {
         setupChanged = false
@@ -2349,9 +2364,9 @@ final class WindowManager {
         scheduleSave()
     }
 
-    /// Windows of apps that no preset or rule places go to `layout.unassignedWorkspace`.
+    /// Windows of apps that no preset or rule places go to the setup's `unassignedWorkspace`, else the layout's.
     private func placeUnassigned() {
-        let target = config.layout.unassignedWorkspace
+        let target = config.unassignedWorkspace(setup: activeSetup)
         guard !target.isEmpty else { return }
         let to = workspace(target)
         for ws in workspaces.values where ws !== to {

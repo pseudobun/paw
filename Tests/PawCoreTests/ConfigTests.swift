@@ -171,7 +171,7 @@ struct PresetConfigTests {
         { layout: { unassignedWorkspace: "4", barTop: 41 },
           workspaces: { "1": { layout: "stack", tiles: [ { apps: ["Brave Browser"] } ] } },
           autoSwitchSetups: false,
-          setups: { home: { displays: ["builtin", "DELL"], focus: "9", autoSwitch: true,
+          setups: { home: { displays: ["builtin", "DELL"], focus: "9", autoSwitch: true, quitOthers: true, unassignedWorkspace: "1",
             workspaces: { "1": { display: "builtin" },
                           "8": { display: "DELL", layout: "stack", tiles: [ { apps: ["Discord", "Spotify"] } ] },
                           "9": { layout: "bsp", axis: "vertical", tiles: [ { apps: ["Brave Browser"], size: 2 }, { apps: ["/^T3/"] } ] } } } },

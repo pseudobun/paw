@@ -75,7 +75,7 @@ enum SettingsEditor {
     var haystack: String {
         switch self {
         case .presets: "workspace preset tiles apps size title launch display layout axis"
-        case .setups: "setups displays arrangement focus workspace presets automatic switch monitor"
+        case .setups: "setups displays arrangement focus workspace presets automatic switch monitor quit unplaced"
         case .rules: "rules app title unless float ignore manage workspace always pin"
         case .map(_, let key, let value, _): "\(key) \(value)"
         case .modes: "modes mode keys"

@@ -112,6 +112,7 @@ Do not stream logs during an idle measurement.
 
 - [ ] Add a `workspaces` preset (README example), then `paw arrange 1` → apps in the right tiles and sizes
 - [ ] Quit the preset apps, `paw initiate` → they open and land on their workspaces, `initiate.focus` is shown
+- [ ] `paw initiate` a setup with `quitOthers: true` and `unassignedWorkspace: "1"` → apps only other presets name quit (unsaved changes still ask, Finder only closes its windows), every other window is on workspace 1
 - [ ] Quit and reopen an app from a preset → it lands in its tile
 - [ ] A tile with `title` gets only matching windows; `launch` runs from `initiate` when none is open
 - [ ] System Settings, Raycast, CleanShot float; a Brave extension popup floats, the main Brave window tiles

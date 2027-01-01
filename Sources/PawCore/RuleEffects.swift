@@ -49,6 +49,22 @@ extension PawConfig {
     public func presets(setup: String?) -> [String: WorkspacePreset] {
         setup.flatMap { setups[$0]?.workspaces } ?? workspaces
     }
+
+    /// Where windows no preset or rule places go with `setup` active; "" leaves them.
+    public func unassignedWorkspace(setup: String?) -> String {
+        setup.flatMap { setups[$0]?.unassignedWorkspace } ?? layout.unassignedWorkspace
+    }
+
+    /// Whether picking `setup` quits `app`: the setup has `quitOthers`, `workspaces` or another
+    /// setup names the app, and neither this setup nor `initiate.apps` does.
+    public func quits(app: String, setup: String?) -> Bool {
+        guard let setup, let s = setups[setup], s.quitOthers else { return false }
+        func named(_ presets: [String: WorkspacePreset]) -> Bool {
+            presets.values.contains { $0.tiles.contains { $0.apps.contains { AppMatcher.matches($0, app) } } }
+        }
+        guard !named(s.workspaces), !initiate.apps.contains(where: { AppMatcher.matches($0, app) }) else { return false }
+        return named(workspaces) || setups.contains { $0.key != setup && named($0.value.workspaces) }
+    }
 }
 
 /// What a reload that changed `rules` does to a window paw already manages. Only what the
