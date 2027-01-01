@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.48](https://github.com/pseudobun/paw/compare/v0.1.0-beta.47...v0.1.0-beta.48) (2027-01-01)
+
+
+### Features
+
+* **setups:** quit other setups' apps and gather the rest on one workspace ([e91aef5](https://github.com/pseudobun/paw/commit/e91aef5e536a73f1490ee57b3e86fbe75d061b75))
+
 ## [0.1.0-beta.47](https://github.com/pseudobun/paw/compare/v0.1.0-beta.46...v0.1.0-beta.47) (2026-12-30)
 
 
